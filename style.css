@@ -75,7 +75,7 @@ button:hover { background: #20283a; }
   min-height: 320px;
   position: relative;
   isolation: isolate;
-  background: radial-gradient(circle, #263147 1px, transparent 1.2px) center / 24px 24px, #090d17;
+  background: radial-gradient(ellipse at 50% 0%, #161528 0%, transparent 66%), #090c16;
 }
 canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
 canvas:focus-visible { outline-offset: -3px; }
@@ -115,7 +115,7 @@ canvas:focus-visible { outline-offset: -3px; }
   font-size: 9px;
   letter-spacing: .12em;
 }
-.pitch i { flex: 1; width: 3px; border-radius: 4px; background: linear-gradient(#ff555d, #ffae51, #ffe17e, #47e1e8, #5a8aff, #af75ff); }
+.pitch i { flex: 1; width: 3px; border-radius: 4px; background: var(--pitch-gradient, #a9a2ff); }
 .cursor { position: absolute; width: 14px; height: 14px; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid white; box-shadow: 0 0 0 2px #111722; }
 .toolbar { padding: 14px 19px; border-top: 1px solid var(--border); flex-wrap: wrap; }
 #instructions, .controls label { font-size: 12px; }

@@ -1,14 +1,16 @@
 'use strict';
 
 // Palette goes from the top of the canvas to the bottom.
-const COLORS = ['#ff555d', '#ffae51', '#ffe17e', '#47e1e8', '#5a8aff', '#af75ff'];
+const COLORS = ['#ff527d', '#ff805d', '#ffbd70', '#fff1a8', '#81ebd4', '#59beff', '#797eff', '#bb82ff'];
 const SCALE = [48, 50, 52, 55, 57, 60, 62, 64, 67, 69, 72]; // C major pentatonic, MIDI notes
 const MIN_WIDTH = 2;
 const MAX_WIDTH = 12;
 const MAX_SPEED = 1.25; // CSS pixels per millisecond
 const MAX_VOLUME = 0.24;
 const OVERTONE_GAIN = 0.14;
-const GLOW_LAYERS = [[20, 0.045], [12, 0.085], [5, 0.19], [0, 0.93]];
+const GLOW_LAYERS = [[26, 0.017], [22, 0.021], [18, 0.028], [14, 0.038],
+  [10, 0.055], [7, 0.075], [4, 0.11], [2, 0.16]];
+const MAX_CANVAS_PIXELS = 12_000_000;
 
 const canvas = document.querySelector('#art');
 const surface = document.querySelector('#surface');
@@ -18,10 +20,15 @@ const prompt = document.querySelector('#prompt');
 const volume = document.querySelector('#volume');
 const brightness = document.querySelector('#brightness');
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const palette = COLORS.map(color => [1, 3, 5].map(start => parseInt(color.slice(start, start + 2), 16)));
+const rgb = channels => `rgb(${channels.map(Math.round).join(', ')})`;
+const stops = COLORS.map((_, index) => `${rgb(palette[index])} ${index * 100 / (COLORS.length - 1)}%`);
+surface.style.setProperty('--pitch-gradient', `linear-gradient(to bottom, ${stops.join(', ')})`);
 
 let width = 0;
 let height = 0;
 let trailGradient;
+let coreGradient;
 let resizeSource;
 let pointerId = null;
 let previous = null;
@@ -101,7 +108,9 @@ function resize() {
   const nextWidth = surface.clientWidth;
   const nextHeight = surface.clientHeight;
   if (!nextWidth || !nextHeight) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // Keep high-density screens sharp while bounding the size of the backing canvas.
+  const dpr = Math.min(window.devicePixelRatio || 1, 3,
+    Math.sqrt(MAX_CANVAS_PIXELS / (nextWidth * nextHeight)));
   const pixelWidth = Math.round(nextWidth * dpr);
   const pixelHeight = Math.round(nextHeight * dpr);
   if (width === nextWidth && height === nextHeight &&
@@ -126,8 +135,14 @@ function resize() {
   canvas.height = pixelHeight;
   ctx.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
   trailGradient = ctx.createLinearGradient(0, 0, 0, height);
-  COLORS.forEach((color, index) => trailGradient.addColorStop(index / (COLORS.length - 1), color));
+  coreGradient = ctx.createLinearGradient(0, 0, 0, height);
+  palette.forEach((channels, index) => {
+    const position = index / (palette.length - 1);
+    trailGradient.addColorStop(position, rgb(channels));
+    coreGradient.addColorStop(position, rgb(channels.map(channel => channel + (255 - channel) * 0.52)));
+  });
   if (resizeSource) {
+    ctx.imageSmoothingQuality = 'high';
     const scale = Math.min(width / resizeSource.width, height / resizeSource.height);
     const artWidth = resizeSource.width * scale;
     const artHeight = resizeSource.height * scale;
@@ -142,14 +157,8 @@ function colorAt(y) {
   const first = Math.floor(position);
   const second = Math.min(first + 1, COLORS.length - 1);
   const mix = position - first;
-  const a = parseInt(COLORS[first].slice(1), 16);
-  const b = parseInt(COLORS[second].slice(1), 16);
-  const channels = [16, 8, 0].map(shift => {
-    const from = (a >> shift) & 255;
-    const to = (b >> shift) & 255;
-    return Math.round(from + (to - from) * mix);
-  });
-  return `rgb(${channels.join(', ')})`;
+  return rgb(palette[first].map((channel, index) =>
+    channel + (palette[second][index] - channel) * mix));
 }
 
 function drawSegment(from, to, lineWidth, distance) {
@@ -167,12 +176,18 @@ function drawSegment(from, to, lineWidth, distance) {
   } else {
     ctx.lineTo(to.x, to.y);
   }
-  // Translucent strokes build a soft halo around the bright center.
+  // A faint falloff surrounds the saturated trail and its narrow, bright core.
   for (const [extra, opacity] of GLOW_LAYERS) {
     ctx.lineWidth = lineWidth + extra;
     ctx.globalAlpha = opacity;
     ctx.stroke();
   }
+  ctx.globalAlpha = 0.96;
+  ctx.lineWidth = lineWidth;
+  ctx.stroke();
+  ctx.strokeStyle = coreGradient;
+  ctx.lineWidth = lineWidth * 0.42;
+  ctx.stroke();
   ctx.globalAlpha = 1;
 }
 

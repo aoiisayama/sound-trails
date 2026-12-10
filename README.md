@@ -19,9 +19,9 @@ Sound Trails turns movement into glowing artwork and musical tones. Open **index
 | `style.css` | Layout, dark theme, typography, and vertical color guide. |
 | `script.js` | Drawing, keyboard and pointer controls, and sound. |
 
-- **Colors** — Edit `COLORS` in `script.js` with six-digit hex colors, ordered from top to bottom. Use at least two colors. Update the `.pitch i` gradient in `style.css` to match.
+- **Colors** — Edit `COLORS` in `script.js` with six-digit hex colors, ordered from top to bottom. Use at least two colors. The canvas, keyboard cursor, and color guide use the same palette.
 - **Sounds** — Edit `SCALE` in `script.js` to change the MIDI notes. Keep them in ascending order for the same vertical mapping. The defaults use C major pentatonic. The sine-wave overtone in `startAudio` has its own gain. Lower it for a purer tone.
-- **Trail thickness** — Edit `MIN_WIDTH` and `MAX_WIDTH` in `script.js`. Lower `MAX_SPEED` to make the widest brush thickness easier to reach. The width and opacity pairs in `drawSegment` control the glow.
+- **Trail thickness** — Edit `MIN_WIDTH` and `MAX_WIDTH` in `script.js`. Lower `MAX_SPEED` to make the widest brush thickness easier to reach. The width and opacity pairs in `GLOW_LAYERS` control the glow.
 
 The canvas preserves artwork while the page is open. Resizing centers the artwork and scales both axes equally. Adding more ink after a resize makes that composition the starting point for the next resize. Reloading closes the current drawing session and starts with a blank canvas. Keyboard movement has a fixed travel speed.
 
