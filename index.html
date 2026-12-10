@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c101a">
+  <title>Sound Trails</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="studio">
+    <header class="top">
+      <div class="identity">
+        <div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div>
+          <h1>Sound Trails</h1>
+          <p>Draw with light and sound.</p>
+        </div>
+      </div>
+      <button id="clear" type="button">Clear canvas</button>
+    </header>
+
+    <section class="board" aria-label="Drawing studio">
+      <div class="surface" id="surface">
+        <canvas id="art" tabindex="0" aria-label="Drawing canvas" aria-describedby="instructions"></canvas>
+        <div class="prompt" id="prompt" aria-hidden="true">
+          <span class="prompt-icon"><span></span></span>
+          <strong>Make your first trail</strong>
+          <span>Drag to draw and play. Move higher for higher notes.</span>
+        </div>
+        <div class="cursor" id="cursor" hidden aria-hidden="true"></div>
+        <div class="pitch" aria-hidden="true">
+          <span>HIGH</span><i></i><span>LOW</span>
+        </div>
+      </div>
+      <footer class="toolbar">
+        <p id="instructions"><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> Move <span class="divider"></span> <kbd>Space</kbd> Toggle drawing</p>
+        <div class="controls">
+          <label for="volume">Volume <input id="volume" type="range" min="0" max="100" value="45"><output id="volume-value" for="volume" aria-hidden="true">45%</output></label>
+          <label for="brightness">Brightness <input id="brightness" type="range" min="15" max="100" value="100"><output id="brightness-value" for="brightness" aria-hidden="true">100%</output></label>
+        </div>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
