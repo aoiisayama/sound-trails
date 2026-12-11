@@ -16,16 +16,28 @@
         <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
         <h1>Sound Trails<span>.</span></h1>
       </div>
-      <label class="sound-control" for="volume">
-        <span>Volume</span>
-        <input id="volume" type="range" min="0" max="100" value="55">
-        <output id="volume-value" for="volume" aria-hidden="true">55%</output>
-      </label>
       <div class="mode-switch" role="group" aria-label="Creative mode">
         <button id="shape-mode" type="button" aria-pressed="true">Shape Music</button>
         <button id="free-mode" type="button" aria-pressed="false">Free Draw</button>
       </div>
     </header>
+
+    <section class="transport" aria-label="Sound and melody controls">
+      <div class="playback">
+        <button id="play" class="play" type="button" disabled><span aria-hidden="true">▶</span> Play</button>
+        <button id="pause" type="button" disabled>Pause</button>
+        <span id="note-count" class="note-count">0 notes</span>
+      </div>
+      <div class="settings">
+        <label><input type="checkbox" id="loop"> Loop</label>
+        <label for="tempo">Tempo <input id="tempo" type="range" min="60" max="160" value="100"><output id="tempo-value" for="tempo" aria-hidden="true">100 BPM</output></label>
+        <label class="sound-control" for="volume">
+          <span>Volume</span>
+          <input id="volume" type="range" min="0" max="100" value="55">
+          <output id="volume-value" for="volume" aria-hidden="true">55%</output>
+        </label>
+      </div>
+    </section>
 
     <div class="workspace">
       <section class="stage" aria-label="Drawing studio">
@@ -104,17 +116,6 @@
       </aside>
     </div>
 
-    <section class="transport" aria-label="Melody playback">
-      <div class="playback">
-        <button id="play" class="play" type="button" disabled><span aria-hidden="true">▶</span> Play</button>
-        <button id="pause" type="button" disabled>Pause</button>
-        <span id="note-count" class="note-count">0 notes</span>
-      </div>
-      <div class="settings">
-        <label><input type="checkbox" id="loop"> Loop</label>
-        <label for="tempo">Tempo <input id="tempo" type="range" min="60" max="160" value="100"><output id="tempo-value" for="tempo" aria-hidden="true">100 BPM</output></label>
-      </div>
-    </section>
     <dialog id="note-editor" aria-labelledby="note-editor-heading">
       <form id="note-form">
         <h2 id="note-editor-heading">Edit a note</h2>

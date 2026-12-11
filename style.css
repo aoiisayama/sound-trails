@@ -33,10 +33,10 @@ p, h1, h2 { margin: 0; }
   width: min(100%, 1560px);
   min-height: 100svh;
   margin-inline: auto;
-  padding: clamp(14px, 3vw, 45px);
+  padding: clamp(12px, 2.5vw, 36px);
   display: flex;
   flex-direction: column;
-  gap: clamp(15px, 2.5vw, 34px);
+  gap: clamp(10px, 1.8vw, 24px);
 }
 .top, .identity, .stage-header, .stage-footer, .transport, .playback, .settings, .settings label {
   display: flex;
@@ -61,8 +61,6 @@ h1 span { color: var(--blue); }
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-left: auto;
-  font-size: 13px;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -71,7 +69,7 @@ h1 span { color: var(--blue); }
 .mode-switch { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--hairline); border-radius: 10px; flex-shrink: 0; }
 .mode-switch button[aria-pressed="true"] { background: var(--blue); color: white; }
 .workspace { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(205px, 244px); gap: clamp(16px, 2.6vw, 37px); }
-.stage { display: flex; flex-direction: column; min-width: 0; }
+.stage { display: flex; flex-direction: column; min-width: 0; align-self: start; }
 .stage-header { padding-bottom: 8px; }
 .stage-header p { font-size: 14px; font-weight: 550; }
 .editing { display: flex; align-items: center; gap: 2px; }
@@ -79,9 +77,8 @@ h1 span { color: var(--blue); }
 .editing button[aria-pressed="true"] { background: var(--blue); color: white; }
 #art.erasing { cursor: none; }
 .surface {
-  flex: 1;
   position: relative;
-  min-height: clamp(350px, 52svh, 600px);
+  height: clamp(235px, calc(100svh - 280px), 640px);
   background: radial-gradient(circle, #ded6c6 0.7px, transparent 1px) center / 22px 22px, var(--canvas);
   border: 1px solid var(--hairline);
   border-radius: 12px;
@@ -157,7 +154,16 @@ kbd { font: inherit; border: 1px solid var(--hairline); border-radius: 4px; padd
   color: var(--muted);
 }
 .guide-tips strong { color: var(--ink); }
-.transport { border-top: 1px solid var(--hairline); padding-top: 12px; flex-wrap: wrap; }
+/* Keep sound controls reachable even when the guides extend below the canvas. */
+.transport {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex-wrap: wrap;
+  padding-block: 8px;
+  background: var(--paper);
+  border-block: 1px solid var(--hairline);
+}
 .playback, .settings { gap: 8px 15px; flex-wrap: wrap; }
 .settings label { gap: 7px; font-size: 13px; }
 .playback .play { background: var(--blue); color: white; min-width: 82px; }
@@ -173,16 +179,22 @@ output { min-width: 48px; color: var(--muted); font-size: 11px; font-variant-num
   .instrument-guide button { gap: 7px; padding-inline: 7px; font-size: 13px; }
   .guide { border-left: 0; border-top: 1px solid var(--hairline); padding-left: 0; }
   .shape-guide { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 8px; }
-  .surface { min-height: clamp(300px, 53svh, 540px); }
+  .surface { height: clamp(210px, 53svh, 520px); }
 }
 @media (max-width: 680px) {
   .top { flex-wrap: wrap; }
-  .top .identity { flex-basis: 100%; }
-  .sound-control { margin-left: 0; }
+
 }
 @media (max-width: 475px) {
   .stage-header p { font-size: 12px; }
   .editing button { padding-inline: 7px; }
+  .transport { gap: 6px 10px; }
+  .settings { gap: 6px 12px; }
+  .sound-control input[type="range"] { width: 70px; }
+}
+@media (max-height: 520px) {
+  h1 { font-size: clamp(32px, 5vw, 55px); }
+  .surface { height: clamp(180px, 47svh, 300px); }
 }
 @media (pointer: coarse) {
   button, .instrument-guide button { min-height: 40px; }
