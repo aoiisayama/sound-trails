@@ -29,6 +29,7 @@ const SHAPES = {
 };
 
 const SAMPLE_COUNT = 48;
+const MIN_SHAPE_SIZE = 14;
 const pointDistance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function measure(points) {
   let left = Infinity;
@@ -66,7 +67,7 @@ function sampleClosed(points) {
     return { x: from.x + (to.x - from.x) * amount, y: from.y + (to.y - from.y) * amount };
   });
   const box = measure(samples);
-  return { length: length / box.size, points: samples.map(({ x, y }) =>
+  return { length: length / box.size, outline: samples, points: samples.map(({ x, y }) =>
     ({ x: (x - box.x) / box.size, y: (y - box.y) / box.size })) };
 }
 
@@ -187,10 +188,81 @@ function recognizeContinuousPlus(points, box) {
   return null;
 }
 
+function edgeDistance(point, from, to) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const squared = dx * dx + dy * dy;
+  const fraction = squared ? ((point.x - from.x) * dx + (point.y - from.y) * dy) / squared : 0;
+  const t = Math.max(0, Math.min(1, fraction));
+  return Math.hypot(point.x - from.x - dx * t, point.y - from.y - dy * t);
+}
+
+// Reduce a closed stroke to its main corners. Splitting it into two open
+// paths first keeps the result largely independent of where the pen started.
+function outlineCorners(points, tolerance) {
+  let split = 1;
+  for (let i = 2; i < points.length; i++) {
+    if (pointDistance(points[0], points[i]) > pointDistance(points[0], points[split])) split = i;
+  }
+  const simplify = path => {
+    let farthest = 0;
+    let gap = tolerance;
+    for (let i = 1; i < path.length - 1; i++) {
+      const error = edgeDistance(path[i], path[0], path.at(-1));
+      if (error > gap) {
+        gap = error;
+        farthest = i;
+      }
+    }
+    if (!farthest) return [path[0], path.at(-1)];
+    return [...simplify(path.slice(0, farthest + 1)).slice(0, -1), ...simplify(path.slice(farthest))];
+  };
+  const corners = [
+    ...simplify(points.slice(0, split + 1)).slice(0, -1),
+    ...simplify([...points.slice(split), points[0]]).slice(0, -1),
+  ];
+  // The seam can land in the middle of a straight side.
+  for (let i = corners.length - 1; i >= 0 && corners.length > 3; i--) {
+    const before = corners[(i + corners.length - 1) % corners.length];
+    const after = corners[(i + 1) % corners.length];
+    if (edgeDistance(corners[i], before, after) < tolerance * 0.67) corners.splice(i, 1);
+  }
+  return corners;
+}
+
+function turn(a, b, c) {
+  return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+}
+
+function geometricMatch(candidate, box, gap) {
+  if (gap > 0.34) return null;
+  const corners = outlineCorners(candidate.points, 0.064);
+  if (corners.length === 3) {
+    const [a, b, c] = corners;
+    const area = Math.abs(turn(a, b, c)) / 2;
+    const fits = candidate.points.filter(point =>
+      Math.min(edgeDistance(point, a, b), edgeDistance(point, b, c), edgeDistance(point, c, a)) < 0.072);
+    if (area > 0.14 && fits.length >= SAMPLE_COUNT * 0.92) {
+      return { ...box, name: 'triangle', angle: 0 };
+    }
+  }
+  if (corners.length === 5 && candidate.length > 3.5) {
+    // A crossing five-point star has five intersections between non-neighboring edges.
+    const intersections = corners.filter((a, i) => {
+      const b = corners[(i + 1) % 5];
+      const c = corners[(i + 2) % 5];
+      const d = corners[(i + 3) % 5];
+      return turn(a, b, c) * turn(a, b, d) < 0 && turn(c, d, a) * turn(c, d, b) < 0;
+    });
+    if (intersections.length >= 4) return { ...box, name: 'star', angle: 0 };
+  }
+  return null;
+}
+
 function recognizeShape(points) {
   if (points.length < 3) return null;
   const box = measure(points);
-  if (box.size < 20) return null;
+  if (box.size < MIN_SHAPE_SIZE) return null;
   const outline = trimSeam(points, box.size);
   return matchOutline(outline) || recognizeContinuousPlus(points, box);
 }
@@ -199,7 +271,7 @@ function matchOutline(points) {
   if (points.length < 3) return null;
   const box = measure(points);
   const gap = pointDistance(points[0], points.at(-1)) / box.size;
-  if (box.size < 20 || Math.min(box.width, box.height) < box.size * 0.47 || gap > 0.38) return null;
+  if (box.size < MIN_SHAPE_SIZE || Math.min(box.width, box.height) < box.size * 0.36 || gap > 0.38) return null;
   const candidate = sampleClosed(points);
   if (candidate.length < 2.25 || candidate.length > 6.1) return null;
   const scores = new Map();
@@ -212,6 +284,8 @@ function matchOutline(points) {
     }
   }
   const [best, next] = [...scores.values()].sort((a, b) => a.score - b.score);
+  const geometric = geometricMatch(candidate, box, gap);
+  if (geometric && (geometric.name === best.name || best.score > 0.09)) return geometric;
   const threshold = best.name === 'circle' ? 0.108 : 0.112;
   const margin = 0.006;
   if (best.score > threshold || next.score - best.score < margin ||
@@ -259,12 +333,28 @@ function recognizePlus(first, second) {
     size: (a.length + b.length) / 2, angle: Math.atan2(a.y, a.x) };
 }
 
-function isDoubleCircle(first, second) {
+function isDoubleCircle(first, second, firstStroke, secondStroke) {
   if (first?.name !== 'circle' || second?.name !== 'circle') return false;
-  const outer = first.size >= second.size ? first : second;
-  const inner = outer === first ? second : first;
+  const firstIsOuter = first.size >= second.size;
+  const outer = firstIsOuter ? first : second;
+  const inner = firstIsOuter ? second : first;
   const ratio = inner.size / outer.size;
-  const separation = pointDistance(outer, inner) / outer.size;
-  return ratio >= 0.24 && ratio <= 0.88 && separation <= 0.23 &&
-    separation + ratio / 2 <= 0.56;
+  if (ratio < 0.14 || ratio > 0.97 || pointDistance(outer, inner) > outer.size * 0.33) return false;
+
+  // Compare actual contours rather than requiring concentric perfect circles.
+  const outline = (stroke, size) => sampleClosed(trimSeam(stroke, size)).outline;
+  const border = outline(firstIsOuter ? firstStroke : secondStroke, outer.size);
+  const smaller = outline(firstIsOuter ? secondStroke : firstStroke, inner.size);
+  const contained = smaller.filter(point => {
+    let inside = false;
+    for (let i = 0; i < border.length; i++) {
+      const a = border[i];
+      const b = border[(i + 1) % border.length];
+      if (edgeDistance(point, a, b) <= outer.size * 0.025) return true;
+      if ((a.y > point.y) !== (b.y > point.y) &&
+          point.x < a.x + (b.x - a.x) * (point.y - a.y) / (b.y - a.y)) inside = !inside;
+    }
+    return inside;
+  });
+  return contained.length >= SAMPLE_COUNT * 0.91;
 }

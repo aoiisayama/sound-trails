@@ -205,7 +205,7 @@ function hear(item, duration = 0.38 + NOTE_EXTENSION) {
   highlighted = { item, start };
   noteMotions.set(item, { start, carry: noteReaction(item, start) });
   item.labelFrom = start;
-  item.labelUntil = start + 1150;
+  item.labelUntil = start + 1350;
   scheduleFrame();
   if (!running) return;
   fadeTrail();
@@ -272,7 +272,7 @@ for (const button of instrumentButtons) {
     const version = ++sampleVersion;
     const running = await startAudio();
     if (running && version === sampleVersion && !document.hidden) {
-      playTone(64, audio.currentTime + 0.006, 0.36, 0.26);
+      playTone(64, audio.currentTime + 0.006, 0.48, 0.26);
     }
   });
 }
@@ -396,9 +396,9 @@ function pose(item, now) {
   }
 
   const { spring, jump, ripple } = noteReaction(item, now);
-  result.y -= Math.min(23, item.size * 0.22) * jump * 2.5;
+  result.y -= Math.min(32, item.size * 0.30) * jump * 2.6;
   result.scaleX *= 1 - spring * 0.19 + jump * 0.15;
-  result.scaleY *= 1 + spring * 0.29 + jump * 0.16;
+  result.scaleY *= 1 + spring * 0.35 + jump * 0.19;
   if (item.name === 'square' || item.name === 'plus') result.angle += spring * 0.33;
   if (item.name === 'triangle' || item.name === 'diamond') result.x += spring * 7;
   if (item.name === 'heart' || item.name === 'star') {
@@ -714,7 +714,7 @@ function finishStroke({ recognize = true, cancel = false } = {}) {
     const joined = matching && !shape && first?.canJoin
       ? (recognizeJoinedShape(first.points, item.points) || recognizePlus(first.points, item.points))
       : null;
-    if (isDoubleCircle(first, shape)) {
+    if (isDoubleCircle(first, shape, first?.sketches?.[0]?.points, item.points)) {
       const outer = first.size >= shape.size ? first : shape;
       setShape(first, { ...shape, x: outer.x, y: outer.y, size: outer.size, loudnessSize: outer.loudnessSize ?? outer.size, name: 'double' },
         [...first.sketches, item]);
@@ -850,7 +850,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 function updateModeInstructions() {
-  const drawing = mode === 'shape' ? 'Draw a shape. Hear a note. Play them in order.'
+  const drawing = mode === 'shape' ? 'Draw a shape. Tap it to replay its note and see it bounce.'
     : 'Drag to draw with sound. Higher strokes play higher notes.';
   get('mode-instructions').textContent = erasing ? 'Drag over artwork to erase it.' : drawing;
 }

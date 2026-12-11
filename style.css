@@ -127,13 +127,36 @@ kbd { font: inherit; border: 1px solid var(--hairline); border-radius: 4px; padd
   text-align: left;
   font-size: 11px;
 }
-.instrument-guide button[aria-pressed="true"] { color: var(--blue); background: var(--blue-light); }
+.instrument-guide button[aria-pressed="true"] {
+  color: var(--blue);
+  background: var(--blue-light);
+  border-color: var(--blue);
+}
+.instrument-guide button small {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.15;
+}
 .instrument-guide svg { width: 20px; height: 18px; flex: 0 0 20px; }
 .shape-guide { list-style: none; padding: 0; margin: 14px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 6px; }
 .shape-guide li { min-width: 0; border-bottom: 1px solid var(--hairline); padding: 4px 0 8px; }
 .shape-guide canvas { display: block; width: 32px; height: 30px; margin-bottom: 3px; }
 .shape-guide strong, .shape-guide span { display: block; font-size: 11px; overflow-wrap: anywhere; }
 .shape-guide span { color: var(--muted); margin-top: 2px; }
+.guide-tips {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.guide-tips strong { color: var(--ink); }
 .transport { border-top: 1px solid var(--hairline); padding-top: 12px; flex-wrap: wrap; }
 .playback, .settings { gap: 8px 15px; flex-wrap: wrap; }
 .settings label { gap: 7px; font-size: 13px; }

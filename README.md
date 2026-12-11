@@ -24,7 +24,7 @@ Open **index.html** in Chrome or Safari to play locally. Keep the site files in 
 | `shapes.js` | Shape paths, colors, note mappings, and recognition |
 | `script.js` | Drawing, animation, input, audio, and melody playback |
 
-The recognizer compares a closed stroke to equally spaced shape templates in both drawing directions. It adjusts for position and scale, allows rough ovals and small gaps in outlines, and leaves ambiguous matches as trails. Nearly upright squares and diagonally oriented diamonds match separate templates. Very small, open, heavily retraced, or unusual outlines may need to be redrawn. It recognizes single outlines, some outlines with one pen lift, and two-stroke nested circles.
+The recognizer compares a closed stroke to equally spaced shape templates in both drawing directions. It adjusts for position and scale, allows rough ovals and small gaps in outlines, and checks corners and crossings for imperfect triangles and stars, and leaves ambiguous matches as trails. Nearly upright squares and diagonally oriented diamonds match separate templates. Very small, open, heavily retraced, or unusual outlines may need to be redrawn. It recognizes single outlines, some outlines with one pen lift, and two-stroke nested circles.
 
 ## Publish after review
 
