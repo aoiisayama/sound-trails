@@ -1,34 +1,31 @@
 # Sound Trails
 
-Sound Trails turns movement into glowing artwork and musical tones. Open **index.html** in Chrome or Safari on macOS. Keep all four project files in the same folder. The app runs locally and offline, with no installation or server.
+Open **index.html** in Chrome or Safari to play locally. Keep the site files in the same directory. The application uses Canvas and Web Audio and runs without a server, account, or external assets.
 
-## How to play
+## Play
 
-- Click and drag across the canvas with a mouse or trackpad. On a touchscreen, drag with one finger.
-- Draw higher for higher notes and warmer colors. Draw lower for lower notes and cooler colors.
-- Move faster for thicker, louder trails. Move slower for thinner, quieter trails.
-- Release or leave the canvas to fade out the sound. The trails stay on the canvas.
-- For keyboard drawing, press Tab until the canvas is focused. Move the cursor with the arrow keys and press Space to toggle drawing. Use the arrows while drawing to create a trail. Leaving canvas focus ends the stroke.
-- **Volume** adjusts the whole instrument. **Brightness** adjusts all trails, including existing ones. **Clear canvas** erases the artwork.
+- **Shape Music** starts selected. Draw a closed outline from the guide. Leave a little space between separate shapes. The app keeps uncertain outlines as freehand artwork.
+- For **High Do**, draw two nested circles in consecutive strokes, lifting between them. A circle plays Do (C4) as soon as you release. Draw the second nested circle next to replace Do with High Do (C5) in the melody.
+- Use **Play** to hear your notes in drawing order. **Pause** stops the sound and keeps your place. **Loop** repeats the melody. **Tempo** sets the speed from 60 to 160 BPM, and **Volume** applies to every sound. Click or tap a shape to bounce it and hear its note again. Dragging from a shape still starts a new drawing. Larger shapes play louder, and the master Volume control adjusts the full mix.
+- Pick **Piano**, **Marimba**, **Synthesizer**, or **Music Box** from the Instrument guide to hear a short sample. The selected instrument plays newly drawn shapes, tapped shapes, and melody notes. Each instrument synthesizes its tones locally, and longer notes can fade naturally between beats.
+- Use **Edit note** to pick a drawing by its place in the melody. **Play note** auditions it. Select a replacement shape and choose **Apply** to correct its note while preserving its position, size, and order. The editor works with Tab and the arrow keys.
+- In **Free Draw**, drag to create moving trails. Higher strokes play higher notes from the C-major scale. Faster movement thickens the trail and makes it louder. Existing shapes and trails remain when switching modes.
+- To draw with a keyboard, Tab to the canvas. Use the arrow keys to move, and press Space to start or finish a stroke. Hold two arrows for diagonal movement. Press Space twice without moving over a recognized shape to audition it.
+- Draw **Ti (B4)** as a plus sign, with two crossing strokes, a continuous retraced cross, or a closed outline.
+- Select **Eraser** and drag over the part of a trail you want to remove. Touching a musical shape removes the whole shape and its note. Select **Eraser** again to return to drawing.
+- Use **Undo** to remove the last drawing, or **Clear** to start over. **Reduce motion** stops particles and idle animation. Its initial value follows your device setting. Artwork and melodies stay on the canvas for the current page session.
 
-## Make it your own
+## Change the project
 
-| File | What to edit |
+| File | What it controls |
 | --- | --- |
-| `index.html` | Title, instructions, and controls. |
-| `style.css` | Layout, dark theme, typography, and vertical color guide. |
-| `script.js` | Drawing, keyboard and pointer controls, and sound. |
+| `index.html` | Page structure, instructions, and buttons |
+| `style.css` | Ivory theme, typography, and responsive layout |
+| `shapes.js` | Shape paths, colors, note mappings, and recognition |
+| `script.js` | Drawing, animation, input, audio, and melody playback |
 
-- **Colors** — Edit `COLORS` in `script.js` with six-digit hex colors, ordered from top to bottom. Use at least two colors. The canvas, keyboard cursor, and color guide use the same palette.
-- **Sounds** — Edit `SCALE` in `script.js` to change the MIDI notes. Keep them in ascending order for the same vertical mapping. The defaults use C major pentatonic. The sine-wave overtone in `startAudio` has its own gain. Lower it for a purer tone.
-- **Trail thickness** — Edit `MIN_WIDTH` and `MAX_WIDTH` in `script.js`. Lower `MAX_SPEED` to make the widest brush thickness easier to reach. The width and opacity pairs in `GLOW_LAYERS` control the glow.
+The recognizer compares a closed stroke to equally spaced shape templates in both drawing directions. It adjusts for position and scale, allows rough ovals and small gaps in outlines, and leaves ambiguous matches as trails. Nearly upright squares and diagonally oriented diamonds match separate templates. Very small, open, heavily retraced, or unusual outlines may need to be redrawn. It recognizes single outlines, some outlines with one pen lift, and two-stroke nested circles.
 
-The canvas preserves artwork while the page is open. Resizing centers the artwork and scales both axes equally. Adding more ink after a resize makes that composition the starting point for the next resize. Reloading closes the current drawing session and starts with a blank canvas. Keyboard movement has a fixed travel speed.
+## Publish after review
 
-## Publish with GitHub Pages
-
-Use a GitHub repository named `sound-trails` with these four files at the root of `main`. In the repository, go to **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, then select **main** and **/ (root)** and save. After deployment, copy the public HTTPS URL shown under Pages and open it in a signed-out browser window.
-
-To update the live site, change the files in `main` using GitHub’s editor or push a commit to `main`. Check the Pages deployment in **Actions**, then reload the public URL once it succeeds.
-
-For a release check, draw with a mouse or trackpad, repeat with touch on a phone or tablet, and try the keyboard. Compare slow and fast strokes near the top and bottom of the canvas. Test sound on release, canvas exit, and tab switch. Rotate or resize the window with a drawing on the canvas. On browsers that unlock Web Audio only on touch release, the first gesture may draw silently and enable sound for the next stroke.
+The redesign can be served by GitHub Pages as a static site. After approving the preview, merge the redesign into the publishing branch and push it. The current public repository uses **main / (root)** under **Settings → Pages**. Check the Pages deployment in **Actions**, then verify the public URL in a signed-out window. A fresh public deployment is separate from opening the local preview.

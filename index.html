@@ -3,45 +3,128 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0c101a">
+  <meta name="theme-color" content="#f6f2e8">
   <title>Sound Trails</title>
   <link rel="stylesheet" href="style.css">
+  <script src="shapes.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
   <main class="studio">
     <header class="top">
       <div class="identity">
-        <div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-        <div>
-          <h1>Sound Trails</h1>
-          <p>Draw with light and sound.</p>
-        </div>
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <h1>Sound Trails<span>.</span></h1>
       </div>
-      <button id="clear" type="button">Clear canvas</button>
+      <label class="sound-control" for="volume">
+        <span>Volume</span>
+        <input id="volume" type="range" min="0" max="100" value="55">
+        <output id="volume-value" for="volume" aria-hidden="true">55%</output>
+      </label>
+      <div class="mode-switch" role="group" aria-label="Creative mode">
+        <button id="shape-mode" type="button" aria-pressed="true">Shape Music</button>
+        <button id="free-mode" type="button" aria-pressed="false">Free Draw</button>
+      </div>
     </header>
 
-    <section class="board" aria-label="Drawing studio">
-      <div class="surface" id="surface">
-        <canvas id="art" tabindex="0" aria-label="Drawing canvas" aria-describedby="instructions"></canvas>
-        <div class="prompt" id="prompt" aria-hidden="true">
-          <span class="prompt-icon"><span></span></span>
-          <strong>Make your first trail</strong>
-          <span>Drag to draw and play. Move higher for higher notes.</span>
+    <div class="workspace">
+      <section class="stage" aria-label="Drawing studio">
+        <div class="stage-header">
+          <p id="mode-instructions">Draw a shape. Hear a note. Play them in order.</p>
+          <div class="editing">
+            <button id="eraser" type="button" aria-pressed="false">Eraser</button>
+            <button id="edit-note" type="button" disabled>Edit note</button>
+            <button id="undo" type="button" disabled>Undo</button>
+            <button id="clear" type="button" disabled>Clear</button>
+          </div>
         </div>
-        <div class="cursor" id="cursor" hidden aria-hidden="true"></div>
-        <div class="pitch" aria-hidden="true">
-          <span>HIGH</span><i></i><span>LOW</span>
+        <div class="surface" id="surface">
+          <canvas id="art" tabindex="0" aria-label="Drawing canvas" aria-describedby="mode-instructions keyboard-instructions"></canvas>
+          <div class="prompt" id="prompt" aria-hidden="true">
+            <div class="prompt-shapes"><i></i><i></i><i></i><i></i></div>
+            <strong id="prompt-title">Draw your first note</strong>
+            <span id="prompt-copy">Try a circle, triangle, or another shape from the guide.</span>
+          </div>
         </div>
+        <div class="stage-footer">
+          <p id="keyboard-instructions"><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> Move <span class="divider"></span> <kbd>Space</kbd> Draw</p>
+          <label><input type="checkbox" id="reduce-motion"> Reduce motion</label>
+        </div>
+      </section>
+
+      <aside class="guide" aria-label="Canvas guides">
+        <section class="instrument-section" aria-labelledby="instrument-heading">
+          <h2 id="instrument-heading">Instrument guide</h2>
+          <div class="instrument-guide" id="instrument-guide" role="group" aria-labelledby="instrument-heading">
+            <button type="button" data-instrument="piano" aria-pressed="true">
+              <svg viewBox="0 0 32 28" aria-hidden="true">
+                <rect x="3" y="6" width="26" height="17" rx="2" fill="#fffcf4" stroke="#26242c" stroke-width="1.5"/>
+                <path d="M9.5 7v15m6.5-15v15m6.5-15v15" stroke="#26242c" stroke-width="1.4"/>
+                <path d="M9.5 7v8M16 7v8m6.5-8v8" stroke="#455ad3" stroke-width="3.5"/>
+              </svg>
+              Piano
+            </button>
+            <button type="button" data-instrument="marimba" aria-pressed="false">
+              <svg viewBox="0 0 32 28" aria-hidden="true">
+                <path d="M5 11v11m22-11v11M5 19h22" fill="none" stroke="#26242c" stroke-width="1.5"/>
+                <path d="M7 10v7m6-8v8m6-9v9m6-10v10" stroke="#d99219" stroke-width="4" stroke-linecap="round"/>
+                <path d="m5 4 6 2m15-3-5 3" stroke="#26242c" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              Marimba
+            </button>
+            <button type="button" data-instrument="synth" aria-pressed="false">
+              <svg viewBox="0 0 32 28" aria-hidden="true">
+                <rect x="3" y="5" width="26" height="18" rx="3" fill="#13836e"/>
+                <path d="M7 13h4l2-4 4 8 3-4h5" fill="none" stroke="#fffcf4" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M8 20h4m3 0h4m3 0h3" stroke="#fffcf4" stroke-width="1.3"/>
+              </svg>
+              Synthesizer
+            </button>
+            <button type="button" data-instrument="music-box" aria-pressed="false">
+              <svg viewBox="0 0 32 28" aria-hidden="true">
+                <path d="m4 14 5-7h16l3 7" fill="#fffcf4" stroke="#26242c" stroke-width="1.5" stroke-linejoin="round"/>
+                <rect x="4" y="14" width="24" height="10" rx="2" fill="#cb4778"/>
+                <path d="M16 17v4m0-14V3m-5 1 2 3m8-3-2 3" stroke="#26242c" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              Music Box
+            </button>
+          </div>
+        </section>
+        <section aria-labelledby="guide-heading">
+          <h2 id="guide-heading">Shape guide</h2>
+          <p>Trace a shape’s outline. Small gaps and overlaps are fine.</p>
+          <ol id="shape-guide" class="shape-guide"></ol>
+          <p class="guide-tip">Draw Ti with two crossing lines. For High Do, draw two nested circles.</p>
+        </section>
+      </aside>
+    </div>
+
+    <section class="transport" aria-label="Melody playback">
+      <div class="playback">
+        <button id="play" class="play" type="button" disabled><span aria-hidden="true">▶</span> Play</button>
+        <button id="pause" type="button" disabled>Pause</button>
+        <span id="note-count" class="note-count">0 notes</span>
       </div>
-      <footer class="toolbar">
-        <p id="instructions"><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> Move <span class="divider"></span> <kbd>Space</kbd> Toggle drawing</p>
-        <div class="controls">
-          <label for="volume">Volume <input id="volume" type="range" min="0" max="100" value="45"><output id="volume-value" for="volume" aria-hidden="true">45%</output></label>
-          <label for="brightness">Brightness <input id="brightness" type="range" min="15" max="100" value="100"><output id="brightness-value" for="brightness" aria-hidden="true">100%</output></label>
-        </div>
-      </footer>
+      <div class="settings">
+        <label><input type="checkbox" id="loop"> Loop</label>
+        <label for="tempo">Tempo <input id="tempo" type="range" min="60" max="160" value="100"><output id="tempo-value" for="tempo" aria-hidden="true">100 BPM</output></label>
+      </div>
     </section>
+    <dialog id="note-editor" aria-labelledby="note-editor-heading">
+      <form id="note-form">
+        <h2 id="note-editor-heading">Edit a note</h2>
+        <label for="edit-target">Drawing in the melody</label>
+        <select id="edit-target" autofocus></select>
+        <label for="edit-shape">Shape and note</label>
+        <select id="edit-shape"></select>
+        <div class="editor-actions">
+          <button id="preview-note" type="button">Play note</button>
+          <button id="cancel-edit" type="button">Cancel</button>
+          <button class="save-note" type="submit">Apply</button>
+        </div>
+      </form>
+    </dialog>
+    <p id="status" class="visually-hidden" role="status"></p>
   </main>
 </body>
 </html>
